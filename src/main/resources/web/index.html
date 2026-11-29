@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Flink State Lens · 状态分析</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">跳到分析区域</a>
+  <header class="app-header">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h17M5 13h12M5 19h8"/><circle cx="21" cy="20" r="6"/><path d="m25.5 24.5 4 4"/></svg>
+      <div><h1>Flink State Lens</h1><p>checkpoint / savepoint 状态分析</p></div>
+    </div>
+    <span id="server-health" class="server-health" role="status">正在连接服务</span>
+  </header>
+
+  <main>
+    <details id="import-panel" class="import-panel" open>
+      <summary><span>从 MinIO 导入快照</span><span id="source-summary" class="summary-note">上传作业 JAR，定位快照元数据</span></summary>
+      <form id="import-form">
+        <p id="import-validation" class="form-validation" role="alert" hidden>请完整填写团队访问令牌、MinIO 位置及凭据。必填项已标出。</p>
+        <div class="import-grid">
+          <fieldset class="access-fields">
+            <legend>服务访问</legend>
+            <label for="token">团队访问令牌 <span class="required">必填</span></label>
+            <input id="token" name="token" type="password" autocomplete="off" required spellcheck="false" aria-describedby="token-help">
+            <p id="token-help" class="field-help">使用部署时设置的共享令牌。刷新页面后需重新输入。</p>
+            <label for="jars">作业及依赖 JAR <span class="optional">可选，可多选</span></label>
+            <input id="jars" name="jars" type="file" accept=".jar" multiple aria-describedby="jars-help">
+            <p id="jars-help" class="field-help">自定义 POJO 通常需要原作业 JAR。请仅上传团队信任的代码。</p>
+            <ul id="jar-list" class="jar-list" aria-label="待上传的 JAR"></ul>
+          </fieldset>
+          <fieldset class="source-fields">
+            <legend>快照位置</legend>
+            <div class="source-grid">
+              <div class="span-2"><label for="endpoint">MinIO Endpoint <span class="required">必填</span></label><input id="endpoint" name="endpoint" type="url" required placeholder="https://minio.example.com" spellcheck="false"></div>
+              <div><label for="bucket">Bucket <span class="required">必填</span></label><input id="bucket" name="bucket" required spellcheck="false"></div>
+              <div class="span-3"><label for="metadata-key">元数据对象 Key <span class="required">必填</span></label><input id="metadata-key" name="metadataKey" required placeholder="job/checkpoints/chk-123/_metadata" spellcheck="false" aria-describedby="key-help"><p id="key-help" class="field-help">填写 Bucket 内的 <code>_metadata</code> 对象 Key，或包含它的快照目录。</p></div>
+              <div><label for="access-key">Access Key <span class="required">必填</span></label><input id="access-key" name="accessKey" required autocomplete="off" spellcheck="false"></div>
+              <div class="span-2"><label for="secret-key">Secret Key <span class="required">必填</span></label><input id="secret-key" name="secretKey" type="password" required autocomplete="off" spellcheck="false"></div>
+            </div>
+            <details class="advanced-options"><summary>高级选项：区域与原路径迁移</summary>
+              <div class="advanced-grid">
+                <div><label for="region">Region</label><input id="region" name="region" value="us-east-1" spellcheck="false"></div>
+                <div class="span-2"><label for="original-prefix">原快照目录 URI <span class="optional">可选</span></label><input id="original-prefix" name="originalPrefix" placeholder="file:///original/checkpoints/chk-123/" spellcheck="false" aria-describedby="prefix-help"><p id="prefix-help" class="field-help">快照原先保存于本地绝对路径时，将此目录映射到元数据 Key 的父目录。</p></div>
+                <label class="checkbox-field"><input id="path-style" name="pathStyle" type="checkbox" checked> 使用路径式访问（Path style）</label>
+              </div>
+            </details>
+          </fieldset>
+        </div>
+        <div class="import-actions"><p class="field-help">令牌与 MinIO 密钥仅保存在当前页面内存中，导入提交后清空 MinIO 密钥。</p><button id="start-import" class="button primary" type="submit">导入快照</button></div>
+      </form>
+    </details>
+
+    <section id="import-progress" class="import-progress" hidden aria-labelledby="progress-title">
+      <div><h2 id="progress-title">正在导入快照</h2><p id="progress-message" role="status" aria-live="polite">创建分析会话</p></div>
+      <div class="progress-meta"><span id="progress-count">等待文件信息</span><progress id="transfer-progress" aria-label="导入进度"></progress><button id="cancel-import" type="button" class="button quiet">取消导入</button></div>
+    </section>
+    <div id="notice" class="notice" hidden role="alert" tabindex="-1"></div>
+
+    <section id="workspace" class="workspace" aria-label="快照分析区域" tabindex="-1">
+      <aside class="operator-rail" aria-label="算子与子任务">
+        <div class="rail-title"><h2>算子与子任务</h2><span id="operator-count" class="count">—</span></div>
+        <input id="operator-search" class="operator-search" type="search" aria-label="按名称、UID 或 Hash 查找算子" placeholder="搜索名称、UID 或 Hash" disabled>
+        <p id="operator-search-status" class="field-help search-status" role="status" hidden></p>
+        <div id="operator-tree" class="operator-tree"><p class="rail-empty">导入后显示快照中实际记录的算子。</p></div>
+        <button id="end-session" type="button" class="button quiet end-session" disabled>结束当前会话</button>
+      </aside>
+
+      <div class="inspector">
+        <div class="snapshot-heading">
+          <div><h2 id="snapshot-title">尚未导入快照</h2><p id="snapshot-meta">从 MinIO 读取已有快照，无需连接 Flink 集群。</p></div>
+          <button id="export-report" type="button" class="button quiet" disabled>导出报告</button>
+        </div>
+        <nav id="scope-trail" class="scope-trail" aria-label="当前读取范围"><span>快照</span><span>选择算子</span><span>选择子任务</span><strong>尚未读取</strong></nav>
+        <p id="selection-info" class="selection-info">先导入快照，再选择一个具体子任务查看状态数据。</p>
+
+        <div class="tabs" role="tablist" aria-label="分析内容">
+          <button id="tab-data" class="tab active" role="tab" aria-selected="true" aria-controls="panel-data" type="button" data-tab="data">状态数据</button>
+          <button id="tab-schema" class="tab" role="tab" aria-selected="false" aria-controls="panel-schema" tabindex="-1" type="button" data-tab="schema">Schema <span id="schema-count"></span></button>
+          <button id="tab-files" class="tab" role="tab" aria-selected="false" aria-controls="panel-files" tabindex="-1" type="button" data-tab="files">状态文件 <span id="file-count"></span></button>
+          <button id="tab-diagnostics" class="tab" role="tab" aria-selected="false" aria-controls="panel-diagnostics" tabindex="-1" type="button" data-tab="diagnostics">诊断 <span id="diagnostic-count"></span></button>
+        </div>
+
+        <section id="panel-data" class="tab-panel" role="tabpanel" aria-labelledby="tab-data">
+          <form id="filter-form" class="filter-form">
+            <fieldset id="filter-fields" disabled>
+              <legend class="visually-hidden">当前子任务的后台筛选条件</legend>
+              <div class="filters-main">
+                <div><label for="state-name">状态名</label><select id="state-name"><option value="">全部状态</option></select></div>
+                <div><label for="key-contains">Key 包含</label><input id="key-contains" spellcheck="false"></div>
+                <div><label for="value-contains">Value 包含</label><input id="value-contains" spellcheck="false"></div>
+                <div><label for="map-key-contains">Map key 包含</label><input id="map-key-contains" spellcheck="false"></div>
+              </div>
+              <div class="filters-secondary">
+                <div><label for="timer-from">Timer 起始时间</label><input id="timer-from" placeholder="毫秒时间戳或带时区的 ISO 时间" spellcheck="false"></div>
+                <div><label for="timer-to">Timer 截止时间</label><input id="timer-to" placeholder="毫秒时间戳或带时区的 ISO 时间" spellcheck="false"></div>
+                <div class="page-limit"><label for="page-limit">每页最多</label><select id="page-limit"><option value="1">1 条</option><option value="10">10 条</option><option value="50">50 条</option><option value="100" selected>100 条</option><option value="200">200 条</option><option value="500">500 条</option><option value="1000">1000 条</option></select></div>
+                <div class="filter-actions"><button id="reset-filters" type="button" class="button quiet">重置</button><button id="load-data" type="submit" class="button primary">加载数据</button></div>
+              </div>
+              <p class="field-help">条件同时满足，文本区分大小写；留空不限制。Timer 时间包含边界，填写时间后只读取 Timer。</p>
+            </fieldset>
+          </form>
+          <div class="data-toolbar"><div class="segmented" role="group" aria-label="数据展示形式"><button id="show-decoded" type="button" aria-pressed="true">解码数据</button><button id="show-raw" type="button" aria-pressed="false">原始 HEX</button></div><button id="export-csv" type="button" class="button quiet" disabled>导出当前页 CSV</button></div>
+          <div id="data-status" class="data-status" role="status" aria-live="polite">请选择具体子任务，再点击“加载数据”。</div>
+          <div id="data-empty" class="empty-state"><h3>从快照找到问题的线索</h3><p>导入快照后，展开算子并选择子任务。加载得到真实 Schema、解码值和原始字节。</p><p class="empty-note">读取范围始终是一个子任务的当前页，不会自动合并整个作业。</p></div>
+          <div id="data-table-wrap" class="table-wrap" hidden><table id="data-table"><thead></thead><tbody></tbody></table></div>
+          <footer class="page-footer"><p id="page-summary">未加载页面</p><div><button id="previous-page" type="button" class="button quiet" disabled>上一页</button><button id="next-page" type="button" class="button quiet" disabled>下一页</button></div></footer>
+        </section>
+        <section id="panel-schema" class="tab-panel" role="tabpanel" aria-labelledby="tab-schema" hidden><p id="schema-summary" class="panel-note">选择具体子任务并加载数据后，显示实际状态 Schema。</p><div id="schema-table-wrap" class="table-wrap" hidden><table id="schema-table"><thead><tr><th>状态名</th><th>类型</th><th>Key 序列化器</th><th>Namespace 序列化器</th><th>Value 序列化器</th><th>操作</th></tr></thead><tbody></tbody></table></div></section>
+        <section id="panel-files" class="tab-panel" role="tabpanel" aria-labelledby="tab-files" hidden><p id="files-summary" class="panel-note">导入后显示元数据引用的状态文件；选择算子或子任务可缩小范围。</p><div id="files-table-wrap" class="table-wrap" hidden><table id="files-table"><thead><tr><th>子任务</th><th>类别</th><th>句柄类型</th><th>本地状态</th><th>声明大小</th><th>原始路径</th><th>服务器本地路径</th></tr></thead><tbody></tbody></table></div></section>
+        <section id="panel-diagnostics" class="tab-panel" role="tabpanel" aria-labelledby="tab-diagnostics" hidden><p id="diagnostics-summary" class="panel-note">尚无诊断。读取或导入出现问题时，原因会在这里显示。</p><div id="diagnostics-table-wrap" class="table-wrap" hidden><table id="diagnostics-table"><thead><tr><th>范围</th><th>级别</th><th>说明</th></tr></thead><tbody></tbody></table></div></section>
+      </div>
+    </section>
+    <p class="session-note">文件在服务器临时会话中分析。结束会话会释放资源；页面刷新不会保存访问令牌或 MinIO 凭据。</p>
+  </main>
+
+  <dialog id="value-dialog" aria-labelledby="value-title"><div class="dialog-heading"><h2 id="value-title">数据详情</h2><button id="close-value" class="button quiet" type="button">关闭</button></div><p id="value-context" class="field-help"></p><pre id="value-content" tabindex="0"></pre><div class="dialog-actions"><span id="copy-status" role="status"></span><button id="copy-value" class="button primary" type="button">复制内容</button></div></dialog>
+</body>
+</html>

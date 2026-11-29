@@ -1,0 +1,171 @@
+name: Browser server release
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/server.yml'
+      - 'deploy/server/**'
+      - 'scripts/package-server.sh'
+      - 'scripts/verify-server-minio.py'
+      - 'scripts/fixtures/**'
+      - 'src/**'
+      - 'pom.xml'
+      - 'LICENSE'
+  push:
+    tags: ['server-v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing server-vX.Y.Z tag for a draft release.'
+        required: true
+        default: server-v0.1.0
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Resolve server version
+        id: version
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          MANUAL_TAG: ${{ inputs.tag }}
+        run: |
+          case "$EVENT" in
+            pull_request) tag=server-v0.1.0 ;;
+            push) tag="$GITHUB_REF_NAME" ;;
+            workflow_dispatch) tag="$MANUAL_TAG" ;;
+          esac
+          if [[ ! "$tag" =~ ^server-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo '::error::Expected server-vX.Y.Z.'
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#server-v}" >> "$GITHUB_OUTPUT"
+      - name: Set up Java 17
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Run unit and integration tests
+        run: mvn -B -ntp verify
+      - name: Package a standalone server ZIP
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          jars=(target/*-desktop.jar)
+          [[ ${#jars[@]} == 1 && -f "${jars[0]}" ]]
+          sh scripts/package-server.sh --version "$VERSION" --jar "${jars[0]}" --output target/server-release
+          mkdir -p target/server-smoke
+          unzip -q "target/server-release/flink-debug-tool-server-$VERSION.zip" -d target/server-smoke
+      - name: Test the packaged server against real MinIO
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          export MINIO_ACCESS_KEY=ci-smoke-user
+          export MINIO_SECRET_KEY="$(openssl rand -hex 24)"
+          export FLINK_DEBUG_TOKEN="$(openssl rand -hex 32)"
+          echo "::add-mask::$MINIO_SECRET_KEY"
+          echo "::add-mask::$FLINK_DEBUG_TOKEN"
+          export MINIO_ROOT_USER="$MINIO_ACCESS_KEY"
+          export MINIO_ROOT_PASSWORD="$MINIO_SECRET_KEY"
+          export MINIO_ENDPOINT=http://127.0.0.1:19000
+          bundle="$PWD/target/server-smoke/flink-debug-tool-server-$VERSION"
+          cleanup() {
+            (cd "$bundle" && docker compose down -v --remove-orphans) || true
+            docker rm -f fdt-smoke-minio >/dev/null 2>&1 || true
+            docker network rm fdt-smoke >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          docker network create fdt-smoke >/dev/null
+          docker run -d --name fdt-smoke-minio --network fdt-smoke --network-alias minio \
+            -p 127.0.0.1:19000:9000 -e MINIO_ROOT_USER -e MINIO_ROOT_PASSWORD \
+            minio/minio:RELEASE.2025-09-07T16-13-09Z server /data >/dev/null
+          for attempt in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:19000/minio/health/ready >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:19000/minio/health/ready >/dev/null
+          (umask 077; printf 'FLINK_DEBUG_TOKEN=%s\nHOST_BIND=127.0.0.1\nHOST_PORT=18080\n' "$FLINK_DEBUG_TOKEN" > "$bundle/.env")
+          (cd "$bundle" && sh ./start.sh)
+          container="$(cd "$bundle" && docker compose ps -q server)"
+          docker network connect fdt-smoke "$container"
+          for attempt in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:18080/api/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:18080/api/health >/dev/null
+          jars=(target/*-desktop.jar)
+          python3 scripts/verify-server-minio.py --jar "${jars[0]}" \
+            --base-url http://127.0.0.1:18080 --import-endpoint http://minio:9000
+          git rev-parse HEAD > target/server-release/build-commit.txt
+      - name: Upload verified server assets
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-server
+          path: |
+            target/server-release/flink-debug-tool-server-${{ steps.version.outputs.version }}.zip
+            target/server-release/SHA256SUMS.txt
+            target/server-release/build-commit.txt
+          if-no-files-found: error
+          compression-level: 0
+
+  draft:
+    if: github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      SERVER_TAG: ${{ needs.verify.outputs.tag }}
+      VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - name: Download verified server assets
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: browser-server
+          path: assets
+      - name: Check source and create a draft server release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          commit="$(gh api "repos/$GH_REPO/commits/tags/$SERVER_TAG" --jq .sha)"
+          [[ "$(<assets/build-commit.txt)" == "$commit" ]] || {
+            echo '::error::Server tag and verified source differ.'
+            exit 1
+          }
+          (cd assets && sha256sum -c SHA256SUMS.txt)
+          cat > "$RUNNER_TEMP/server-notes.md" <<'NOTES'
+          Download the server ZIP, extract it, and run ./start.sh with Docker Engine and Compose v2 installed.
+          The archive contains the application JAR and deployment instructions; Java, Maven, and Node are not required on the host.
+          Initial startup creates a local .env file with an access token and binds to localhost by default.
+          This server release is separate from the native desktop release.
+          NOTES
+          gh release create "$SERVER_TAG" --verify-tag --draft --latest=false \
+            --title "Flink State Lens Server v$VERSION" --notes-file "$RUNNER_TEMP/server-notes.md" \
+            "assets/flink-debug-tool-server-$VERSION.zip" assets/SHA256SUMS.txt

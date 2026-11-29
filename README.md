@@ -2,7 +2,29 @@
 
 仓库名：`flink-debug-tool` · [MIT License](LICENSE)
 
-离线 Flink 状态分析桌面工具。导入手动下载的 checkpoint/savepoint，像查看 dump 一样定位到算子、子任务、状态文件和状态数据，支持按条件读取和分页浏览。当前适配 **Flink 1.20 + RocksDB**，依赖锁定 1.20.5；使用 Java 17+、Maven 和 Swing。
+Flink 状态分析工具，提供离线桌面版和可部署在服务器的浏览器版。导入 checkpoint/savepoint，像查看 dump 一样定位到算子、子任务、状态文件和状态数据，支持按条件读取和分页浏览。当前适配 **Flink 1.20 + RocksDB**，依赖锁定 1.20.5；使用 Java 17+、Maven 和 Swing/JDK HTTP 服务。
+
+## 服务器 / 浏览器版
+
+团队可在远端服务器部署一份服务，通过浏览器上传业务 JAR、填写 MinIO endpoint、Bucket 和快照目录（或 `_metadata` 对象路径），在服务器上下载并解析快照。自动按 metadata 引用拉取 shared/private 等文件；提供算子/子任务选择、状态 Schema、解码数据、原始 HEX、条件筛选和连续分页。业务 JAR 可上传多个依赖，无需在浏览器或服务器安装 Flink 集群。
+
+源码部署（需要 Docker 和 Compose，无需本机 Java/Maven/Node.js）：
+
+```sh
+./deploy/server/start.sh
+```
+
+下载服务器发布 ZIP 后，也可解压并运行其中的 `./start.sh`。脚本首次运行会生成共享访问令牌；打开显示的地址，在页面输入令牌。默认只绑定服务器的 `127.0.0.1:8080`；远程访问可通过 SSH 隧道或配置 HTTPS 反向代理。具体绑定、资源限制、MinIO 权限和升级方式见 [服务器部署说明](deploy/server/README.md)。
+
+服务器版面向受信任的内部团队：上传的业务 JAR 会参与类加载，应与运行 Flink 作业代码同样受信任。访问令牌和 MinIO 密钥不保存在浏览器持久存储中；分析会话会过期清理。桌面版仍直接使用手动下载的本地文件。
+
+已有 Java 17+ 时也可以启动同一个 JAR：
+
+```sh
+export FLINK_DEBUG_TOKEN='<至少 16 字符的随机令牌>'
+java -Djava.awt.headless=true -jar target/flink-debug-tool-0.1.0-SNAPSHOT-desktop.jar \
+  --server --bind 127.0.0.1 --port 8080 --work-dir ./flink-debug-work
+```
 
 ## 下载和启动
 

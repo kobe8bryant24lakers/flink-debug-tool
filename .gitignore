@@ -24,3 +24,8 @@ _metadata
 *.jar
 *.class
 *.dump
+
+# Server workspaces and Python validation cache
+flink-debug-work/
+__pycache__/
+*.pyc
