@@ -1,0 +1,511 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T12:59:28.317729Z",
+  "title": "Design System: Flink State Lens",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "oklch(0.15 0.0158 195.3)",
+          "oklch(0.25 0.0263 195.3)",
+          "oklch(0.35 0.0368 195.3)",
+          "oklch(0.45 0.0420 195.3)",
+          "oklch(0.55 0.0420 195.3)",
+          "oklch(0.70 0.0420 195.3)",
+          "oklch(0.85 0.0210 195.3)",
+          "oklch(0.95 0.0070 195.3)"
+        ]
+      },
+      "body": {
+        "role": "neutral",
+        "displayName": "Body",
+        "tonalRamp": [
+          "oklch(0.15 0.0117 205.4)",
+          "oklch(0.25 0.0195 205.4)",
+          "oklch(0.35 0.0273 205.4)",
+          "oklch(0.45 0.0312 205.4)",
+          "oklch(0.55 0.0312 205.4)",
+          "oklch(0.70 0.0312 205.4)",
+          "oklch(0.85 0.0156 205.4)",
+          "oklch(0.95 0.0052 205.4)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "tonalRamp": [
+          "oklch(0.15 0.0108 205.7)",
+          "oklch(0.25 0.0180 205.7)",
+          "oklch(0.35 0.0252 205.7)",
+          "oklch(0.45 0.0288 205.7)",
+          "oklch(0.55 0.0288 205.7)",
+          "oklch(0.70 0.0288 205.7)",
+          "oklch(0.85 0.0144 205.7)",
+          "oklch(0.95 0.0048 205.7)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "White Surface",
+        "tonalRamp": [
+          "oklch(0.15 0.0000 0.0)",
+          "oklch(0.25 0.0000 0.0)",
+          "oklch(0.35 0.0000 0.0)",
+          "oklch(0.45 0.0000 0.0)",
+          "oklch(0.55 0.0000 0.0)",
+          "oklch(0.70 0.0000 0.0)",
+          "oklch(0.85 0.0000 0.0)",
+          "oklch(0.95 0.0000 0.0)"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Cool Canvas",
+        "tonalRamp": [
+          "oklch(0.15 0.0024 185.3)",
+          "oklch(0.25 0.0041 185.3)",
+          "oklch(0.35 0.0057 185.3)",
+          "oklch(0.45 0.0065 185.3)",
+          "oklch(0.55 0.0065 185.3)",
+          "oklch(0.70 0.0065 185.3)",
+          "oklch(0.85 0.0033 185.3)",
+          "oklch(0.95 0.0011 185.3)"
+        ]
+      },
+      "rail": {
+        "role": "neutral",
+        "displayName": "Pale Rail",
+        "tonalRamp": [
+          "oklch(0.15 0.0017 179.7)",
+          "oklch(0.25 0.0028 179.7)",
+          "oklch(0.35 0.0039 179.7)",
+          "oklch(0.45 0.0044 179.7)",
+          "oklch(0.55 0.0044 179.7)",
+          "oklch(0.70 0.0044 179.7)",
+          "oklch(0.85 0.0022 179.7)",
+          "oklch(0.95 0.0007 179.7)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Structural Line",
+        "tonalRamp": [
+          "oklch(0.15 0.0061 187.3)",
+          "oklch(0.25 0.0102 187.3)",
+          "oklch(0.35 0.0143 187.3)",
+          "oklch(0.45 0.0163 187.3)",
+          "oklch(0.55 0.0163 187.3)",
+          "oklch(0.70 0.0163 187.3)",
+          "oklch(0.85 0.0082 187.3)",
+          "oklch(0.95 0.0027 187.3)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Deep Teal",
+        "tonalRamp": [
+          "oklch(0.15 0.0296 188.0)",
+          "oklch(0.25 0.0493 188.0)",
+          "oklch(0.35 0.0691 188.0)",
+          "oklch(0.45 0.0789 188.0)",
+          "oklch(0.55 0.0789 188.0)",
+          "oklch(0.70 0.0789 188.0)",
+          "oklch(0.85 0.0395 188.0)",
+          "oklch(0.95 0.0132 188.0)"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Deep Teal Hover",
+        "tonalRamp": [
+          "oklch(0.15 0.0259 188.0)",
+          "oklch(0.25 0.0432 188.0)",
+          "oklch(0.35 0.0605 188.0)",
+          "oklch(0.45 0.0692 188.0)",
+          "oklch(0.55 0.0692 188.0)",
+          "oklch(0.70 0.0692 188.0)",
+          "oklch(0.85 0.0346 188.0)",
+          "oklch(0.95 0.0115 188.0)"
+        ]
+      },
+      "selected": {
+        "role": "primary",
+        "displayName": "Selected Mint",
+        "tonalRamp": [
+          "oklch(0.15 0.0068 175.3)",
+          "oklch(0.25 0.0113 175.3)",
+          "oklch(0.35 0.0159 175.3)",
+          "oklch(0.45 0.0182 175.3)",
+          "oklch(0.55 0.0182 175.3)",
+          "oklch(0.70 0.0182 175.3)",
+          "oklch(0.85 0.0091 175.3)",
+          "oklch(0.95 0.0030 175.3)"
+        ]
+      },
+      "focus": {
+        "role": "secondary",
+        "displayName": "Focus Blue",
+        "tonalRamp": [
+          "oklch(0.15 0.0632 259.8)",
+          "oklch(0.25 0.1053 259.8)",
+          "oklch(0.35 0.1475 259.8)",
+          "oklch(0.45 0.1685 259.8)",
+          "oklch(0.55 0.1685 259.8)",
+          "oklch(0.70 0.1685 259.8)",
+          "oklch(0.85 0.0843 259.8)",
+          "oklch(0.95 0.0281 259.8)"
+        ]
+      },
+      "amber": {
+        "role": "secondary",
+        "displayName": "Partial Amber",
+        "tonalRamp": [
+          "oklch(0.15 0.0376 71.1)",
+          "oklch(0.25 0.0626 71.1)",
+          "oklch(0.35 0.0877 71.1)",
+          "oklch(0.45 0.1002 71.1)",
+          "oklch(0.55 0.1002 71.1)",
+          "oklch(0.70 0.1002 71.1)",
+          "oklch(0.85 0.0501 71.1)",
+          "oklch(0.95 0.0167 71.1)"
+        ]
+      },
+      "amber-bg": {
+        "role": "secondary",
+        "displayName": "Partial Amber Wash",
+        "tonalRamp": [
+          "oklch(0.15 0.0115 86.5)",
+          "oklch(0.25 0.0192 86.5)",
+          "oklch(0.35 0.0269 86.5)",
+          "oklch(0.45 0.0308 86.5)",
+          "oklch(0.55 0.0308 86.5)",
+          "oklch(0.70 0.0308 86.5)",
+          "oklch(0.85 0.0154 86.5)",
+          "oklch(0.95 0.0051 86.5)"
+        ]
+      },
+      "red": {
+        "role": "secondary",
+        "displayName": "Error Red",
+        "tonalRamp": [
+          "oklch(0.15 0.0591 20.4)",
+          "oklch(0.25 0.0985 20.4)",
+          "oklch(0.35 0.1379 20.4)",
+          "oklch(0.45 0.1576 20.4)",
+          "oklch(0.55 0.1576 20.4)",
+          "oklch(0.70 0.1576 20.4)",
+          "oklch(0.85 0.0788 20.4)",
+          "oklch(0.95 0.0263 20.4)"
+        ]
+      },
+      "red-bg": {
+        "role": "secondary",
+        "displayName": "Error Red Wash",
+        "tonalRamp": [
+          "oklch(0.15 0.0061 12.8)",
+          "oklch(0.25 0.0102 12.8)",
+          "oklch(0.35 0.0142 12.8)",
+          "oklch(0.45 0.0163 12.8)",
+          "oklch(0.55 0.0163 12.8)",
+          "oklch(0.70 0.0163 12.8)",
+          "oklch(0.85 0.0081 12.8)",
+          "oklch(0.95 0.0027 12.8)"
+        ]
+      },
+      "green": {
+        "role": "secondary",
+        "displayName": "Complete Green",
+        "tonalRamp": [
+          "oklch(0.15 0.0343 154.6)",
+          "oklch(0.25 0.0572 154.6)",
+          "oklch(0.35 0.0800 154.6)",
+          "oklch(0.45 0.0915 154.6)",
+          "oklch(0.55 0.0915 154.6)",
+          "oklch(0.70 0.0915 154.6)",
+          "oklch(0.85 0.0457 154.6)",
+          "oklch(0.95 0.0152 154.6)"
+        ]
+      },
+      "green-bg": {
+        "role": "secondary",
+        "displayName": "Complete Green Wash",
+        "tonalRamp": [
+          "oklch(0.15 0.0059 154.5)",
+          "oklch(0.25 0.0098 154.5)",
+          "oklch(0.35 0.0138 154.5)",
+          "oklch(0.45 0.0157 154.5)",
+          "oklch(0.55 0.0157 154.5)",
+          "oklch(0.70 0.0157 154.5)",
+          "oklch(0.85 0.0079 154.5)",
+          "oklch(0.95 0.0026 154.5)"
+        ]
+      },
+      "header": {
+        "role": "primary",
+        "displayName": "Header Teal",
+        "tonalRamp": [
+          "oklch(0.15 0.0172 197.4)",
+          "oklch(0.25 0.0287 197.4)",
+          "oklch(0.35 0.0402 197.4)",
+          "oklch(0.45 0.0460 197.4)",
+          "oklch(0.55 0.0460 197.4)",
+          "oklch(0.70 0.0460 197.4)",
+          "oklch(0.85 0.0230 197.4)",
+          "oklch(0.95 0.0077 197.4)"
+        ]
+      },
+      "field-border": {
+        "role": "neutral",
+        "displayName": "Field Border",
+        "tonalRamp": [
+          "oklch(0.15 0.0103 187.8)",
+          "oklch(0.25 0.0172 187.8)",
+          "oklch(0.35 0.0241 187.8)",
+          "oklch(0.45 0.0275 187.8)",
+          "oklch(0.55 0.0275 187.8)",
+          "oklch(0.70 0.0275 187.8)",
+          "oklch(0.85 0.0138 187.8)",
+          "oklch(0.95 0.0046 187.8)"
+        ]
+      },
+      "quiet-border": {
+        "role": "neutral",
+        "displayName": "Quiet Border",
+        "tonalRamp": [
+          "oklch(0.15 0.0087 186.4)",
+          "oklch(0.25 0.0144 186.4)",
+          "oklch(0.35 0.0202 186.4)",
+          "oklch(0.45 0.0231 186.4)",
+          "oklch(0.55 0.0231 186.4)",
+          "oklch(0.70 0.0231 186.4)",
+          "oklch(0.85 0.0115 186.4)",
+          "oklch(0.95 0.0038 186.4)"
+        ]
+      },
+      "table-head": {
+        "role": "neutral",
+        "displayName": "Table Wash",
+        "tonalRamp": [
+          "oklch(0.15 0.0032 168.8)",
+          "oklch(0.25 0.0053 168.8)",
+          "oklch(0.35 0.0074 168.8)",
+          "oklch(0.45 0.0084 168.8)",
+          "oklch(0.55 0.0084 168.8)",
+          "oklch(0.70 0.0084 168.8)",
+          "oklch(0.85 0.0042 168.8)",
+          "oklch(0.95 0.0014 168.8)"
+        ]
+      },
+      "inset": {
+        "role": "neutral",
+        "displayName": "Inset Wash",
+        "tonalRamp": [
+          "oklch(0.15 0.0013 174.5)",
+          "oklch(0.25 0.0021 174.5)",
+          "oklch(0.35 0.0030 174.5)",
+          "oklch(0.45 0.0034 174.5)",
+          "oklch(0.55 0.0034 174.5)",
+          "oklch(0.70 0.0034 174.5)",
+          "oklch(0.85 0.0017 174.5)",
+          "oklch(0.95 0.0006 174.5)"
+        ]
+      },
+      "tab-surface": {
+        "role": "neutral",
+        "displayName": "Tab Wash",
+        "tonalRamp": [
+          "oklch(0.15 0.0026 174.4)",
+          "oklch(0.25 0.0043 174.4)",
+          "oklch(0.35 0.0060 174.4)",
+          "oklch(0.45 0.0069 174.4)",
+          "oklch(0.55 0.0069 174.4)",
+          "oklch(0.70 0.0069 174.4)",
+          "oklch(0.85 0.0034 174.4)",
+          "oklch(0.95 0.0011 174.4)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Application title",
+        "purpose": "Compact product identifier in the application header."
+      },
+      "headline": {
+        "displayName": "Section headline",
+        "purpose": "Section titles and reading-state headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Chinese interface reading text."
+      },
+      "label": {
+        "displayName": "Field label",
+        "purpose": "Named form inputs and controls."
+      },
+      "caption": {
+        "displayName": "Caption and table",
+        "purpose": "Dense records, metadata, counts, and supporting context."
+      },
+      "code": {
+        "displayName": "Technical value",
+        "purpose": "Monospace expanded content, identifiers, and raw bytes."
+      }
+    },
+    "shadows": [
+      {
+        "name": "value-dialog",
+        "value": "0 18px 80px #153f4038",
+        "purpose": "Elevates the temporary value reading layer; ordinary panels remain flat."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-state",
+        "value": "background-color 140ms ease-out, border-color 140ms ease-out",
+        "purpose": "Button hover and press feedback; disabled by prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide-desktop",
+        "value": "1700px"
+      },
+      {
+        "name": "compact-desktop",
+        "value": "1100px"
+      },
+      {
+        "name": "stacked-workspace",
+        "value": "800px"
+      },
+      {
+        "name": "narrow-mobile",
+        "value": "480px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "A compact primary action used in the import and inspection workflow.",
+      "html": "<button class=\"ds-primary\" type=\"button\">加载数据</button>",
+      "css": ".ds-primary { display: inline-flex; justify-content: center; align-items: center; gap: 6px; border-radius: var(--radius, 6px); min-height: 36px; padding: 7px 13px; font-weight: 550; font-size: 13px; white-space: nowrap; transition: background-color 140ms ease-out, border-color 140ms ease-out; } .ds-primary { color: white; background: var(--accent, #176f69); border: 1px solid var(--accent, #176f69); } .ds-primary:hover:not(:disabled) { background: var(--accent-hover, #0c5954); border-color: var(--accent-hover, #0c5954); } .ds-primary:active:not(:disabled) { background: #d4e8e0; } .ds-primary:active:not(:disabled) { background: #084b46; } .ds-primary:disabled { opacity: .52; } .ds-primary { font-family:-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;line-height:1.5;cursor:pointer; } .ds-primary:focus-visible { outline: 3px solid var(--focus, #2563c7); outline-offset: 3px; } .ds-primary:disabled {cursor:not-allowed;} @media(prefers-reduced-motion:reduce) { .ds-primary {transition:none;} }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "A compact quiet action used in the import and inspection workflow.",
+      "html": "<button class=\"ds-quiet\" type=\"button\">导出报告</button>",
+      "css": ".ds-quiet { display: inline-flex; justify-content: center; align-items: center; gap: 6px; border-radius: var(--radius, 6px); min-height: 36px; padding: 7px 13px; font-weight: 550; font-size: 13px; white-space: nowrap; transition: background-color 140ms ease-out, border-color 140ms ease-out; } .ds-quiet { color: var(--ink, #173c3c); background: var(--surface, #fff); border: 1px solid #b8cdca; } .ds-quiet:hover:not(:disabled) { background: var(--selected, #e1f1ec); border-color: var(--accent, #176f69); } .ds-quiet:active:not(:disabled) { background: #d4e8e0; } .ds-quiet:disabled { opacity: .52; } .ds-quiet { font-family:-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;line-height:1.5;cursor:pointer; } .ds-quiet:focus-visible { outline: 3px solid var(--focus, #2563c7); outline-offset: 3px; } .ds-quiet:disabled {cursor:not-allowed;} @media(prefers-reduced-motion:reduce) { .ds-quiet {transition:none;} }"
+    },
+    {
+      "name": "Labeled Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "A named input with immediately adjacent helper copy.",
+      "html": "<div class=\"ds-field\"><label for=\"ds-state-name\">状态名</label><input id=\"ds-state-name\" aria-describedby=\"ds-field-help\" placeholder=\"留空不限制\"><p id=\"ds-field-help\" class=\"ds-field-help\">填写状态名以缩小当前读取范围。</p></div>",
+      "css": ".ds-field input { color: var(--ink, #173c3c); background: var(--surface, #fff); border: 1px solid #a6bfbc; border-radius: var(--radius, 6px); padding: 8px 10px; min-width: 0; width: 100%; min-height: 38px; caret-color: var(--accent, #176f69); } .ds-field input::placeholder { color: #617678; opacity: 1; } .ds-field input:hover:not(:disabled) { border-color: var(--accent, #176f69); } .ds-field input[aria-invalid=\"true\"] { border-color: var(--red, #a82e39); } .ds-field input:disabled { background: #f2f5f5; color: #65797a; } .ds-field label { display: block; margin-bottom: 5px; font-weight: 600; color: var(--ink, #173c3c); font-size: 13px; } .ds-field-help { color: var(--muted, #526a6d); font-size: 12px; line-height: 1.6; margin-top: 5px; overflow-wrap: anywhere; } .ds-field {max-width:340px;font:14px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;color:var(--body, #263f42);} .ds-field input {font:inherit;} .ds-field input:focus-visible { outline: 3px solid var(--focus, #2563c7); outline-offset: 3px; } .ds-field-help {margin-bottom:0;} @media(max-width:480px) {.ds-field input {font-size:16px;}}"
+    },
+    {
+      "name": "Analysis Tabs",
+      "kind": "nav",
+      "refersTo": "tabs",
+      "description": "Ordinary tabs use a teal active underline and pale fill.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\" aria-label=\"分析内容\"><button class=\"ds-tab ds-active\" type=\"button\" role=\"tab\" aria-selected=\"true\">状态数据</button><button class=\"ds-tab\" type=\"button\" role=\"tab\" aria-selected=\"false\" tabindex=\"-1\">Schema</button><button class=\"ds-tab\" type=\"button\" role=\"tab\" aria-selected=\"false\" tabindex=\"-1\">状态文件</button></div>",
+      "css": ".ds-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line, #cddcda); padding: 0 18px; overflow-x: auto; } .ds-tab { border: 0; border-radius: 4px 4px 0 0; padding: 11px 12px; background: transparent; color: var(--muted, #526a6d); white-space: nowrap; border-bottom: 3px solid transparent; font-size: 13px; } .ds-tab:hover { color: var(--accent, #176f69); background: #f1f7f5; } .ds-tab.ds-active { color: var(--accent, #176f69); border-bottom-color: var(--accent, #176f69); background: #f1f7f5; font-weight: 600; } .ds-tab span { font-size: 11px; font-variant-numeric: tabular-nums; } .ds-tab {font-family:-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;line-height:1.5;cursor:pointer;} .ds-tab:focus-visible {outline: 3px solid var(--focus, #2563c7); outline-offset: 3px;}"
+    },
+    {
+      "name": "Bordered Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Flat reading surfaces share a thin border and modest corners.",
+      "html": "<section class=\"ds-panel\"><h2>快照分析</h2><p>当前读取范围与状态证据显示在同一工作区。</p></section>",
+      "css": ".ds-panel { background: var(--surface, #fff); border: 1px solid var(--line, #cddcda); border-radius: var(--radius, 6px); margin-bottom: 16px; } .ds-panel {padding:20px 22px 16px;color:var(--body, #263f42);font:14px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;} .ds-panel h2 {margin:0;font-size: 18px; line-height: 1.4; font-weight: 650; color: var(--ink, #173c3c);} .ds-panel p {margin:5px 0 0;color:var(--muted, #526a6d);font-size:12px;}"
+    },
+    {
+      "name": "Scope Trail",
+      "kind": "nav",
+      "refersTo": "scope-trail",
+      "description": "A wrapping trail keeps the current reading scope visible.",
+      "html": "<nav class=\"ds-scope\" aria-label=\"当前读取范围\"><span>快照</span><span>选择算子</span><span>选择子任务</span><strong>尚未读取</strong></nav>",
+      "css": ".ds-scope { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 22px; border: 1px solid var(--line, #cddcda); border-radius: 4px; background: #f7faf9; font-size: 12px; padding: 8px 10px; } .ds-scope > * { min-width: 0; overflow-wrap: anywhere; } .ds-scope > *:not(:last-child)::after { content: \"/\"; color: #718986; margin-left: 7px; } .ds-scope strong { color: var(--accent, #176f69); font-weight: 600; } .ds-scope {font-family:-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;line-height:1.5;color:var(--body, #263f42);}"
+    },
+    {
+      "name": "Record Table",
+      "kind": "custom",
+      "refersTo": "table",
+      "description": "Sticky headers and bounded scrolling preserve technical records.",
+      "html": "<div class=\"ds-table-wrap\"><table class=\"ds-table\"><thead><tr><th>状态名</th><th>Key</th><th>解码状态</th></tr></thead><tbody><tr><td>—</td><td><button class=\"ds-value\" type=\"button\">查看已读取内容</button></td><td><span class=\"ds-status\">尚未读取</span></td></tr></tbody></table></div>",
+      "css": ".ds-table-wrap { overflow: auto; max-height: 580px; border: 1px solid var(--line, #cddcda); border-radius: 4px; } .ds-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; font-variant-numeric: tabular-nums; } .ds-table th { position: sticky; top: 0; z-index: 1; color: #3d5d5d; background: #edf4f1; font-weight: 600; white-space: nowrap; } .ds-table th, .ds-table td { padding: 10px 11px; border-bottom: 1px solid #e1eae8; vertical-align: top; } .ds-table tbody tr:last-child td { border-bottom: 0; } .ds-table tbody tr:hover { background: #f6faf8; } .ds-value { display: block; width: 100%; max-width: 420px; text-align: left; border: 0; background: none; color: inherit; padding: 0; font: inherit; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; border-radius: 2px; } .ds-value:hover { color: var(--accent, #176f69); text-decoration: underline; text-underline-offset: 3px; } .ds-status { font-size: 11px; font-weight: 600; white-space: nowrap; color: var(--muted, #526a6d); } .ds-table {font-family:-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;line-height:1.5;color:var(--body, #263f42);} .ds-value {cursor:pointer;} .ds-value:focus-visible {outline: 3px solid var(--focus, #2563c7); outline-offset: 3px;}"
+    },
+    {
+      "name": "Result Status",
+      "kind": "custom",
+      "refersTo": "status-partial",
+      "description": "An incomplete read is identified in words and amber.",
+      "html": "<div class=\"ds-result ds-partial\" role=\"status\">当前读取不完整，请查看诊断。</div>",
+      "css": ".ds-result { border: 1px solid var(--line, #cddcda); padding: 9px 12px; border-radius: 4px; font-size: 12px; background: #f5f8f7; line-height: 1.6; margin-bottom: 12px; } .ds-result.ds-partial { color: var(--amber, #805207); background: var(--amber-bg, #fff5df); border-color: #ddc58f; } .ds-result {font-family:-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;}"
+    },
+    {
+      "name": "Decoded / Raw Switch",
+      "kind": "custom",
+      "refersTo": "tab-active",
+      "description": "Pressed mode has a selected fill and a persistent written label.",
+      "html": "<div class=\"ds-segmented\" role=\"group\" aria-label=\"数据展示形式\"><button type=\"button\" aria-pressed=\"true\">解码数据</button><button type=\"button\" aria-pressed=\"false\">原始 HEX</button></div>",
+      "css": ".ds-segmented { display: flex; border: 1px solid #b9cdca; border-radius: var(--radius, 6px); padding: 2px; } .ds-segmented button { border: 0; background: transparent; border-radius: 3px; padding: 6px 10px; color: var(--muted, #526a6d); font-size: 12px; } .ds-segmented button[aria-pressed=\"true\"] { background: var(--selected, #e1f1ec); color: #145a4d; font-weight: 600; } .ds-segmented button:hover { background: #edf6f2; } .ds-segmented button {font-family:-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;line-height:1.5;cursor:pointer;} .ds-segmented button:focus-visible {outline: 3px solid var(--focus, #2563c7); outline-offset: 3px;}"
+    },
+    {
+      "name": "Value Reading Layer",
+      "kind": "custom",
+      "refersTo": "value-dialog",
+      "description": "Expanded technical content uses the modal reading treatment.",
+      "html": "<section class=\"ds-dialog\" role=\"region\" aria-label=\"数据详情预览\"><h2>数据详情</h2><pre class=\"ds-value-content\" tabindex=\"0\">此字段无值或无法读取。</pre></section>",
+      "css": ".ds-dialog { border: 0; border-radius: 10px; color: var(--body, #263f42); width: min(920px, calc(100vw - 40px)); max-height: calc(100dvh - 48px); padding: 22px; box-shadow: 0 18px 80px #153f4038; background:var(--surface, #fff);font:14px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif; } .ds-dialog h2 { margin:0; font-size: 18px; line-height: 1.4; font-weight: 650; color: var(--ink, #173c3c); font-size:17px; } .ds-value-content { border: 1px solid var(--line, #cddcda); border-radius: 4px; background: #f5f8f7; padding: 16px; overflow: auto; max-height: 58dvh; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.8; tab-size: 2; font-family:ui-monospace, \"SFMono-Regular\", Consolas, \"Liberation Mono\", monospace; } .ds-value-content:focus-visible { outline: 3px solid var(--focus, #2563c7); outline-offset: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Evidence Index",
+    "overview": "This is a working inspection console: deep teal establishes the application frame, white surfaces hold the evidence, and pale green neutrals separate scope, navigation, and records. Compact Chinese tool copy and ordinary browser controls keep the interface familiar during technical investigation.\n\nThe system gives state and context a visible place. Selection uses a pale teal fill with a stronger text or border cue; completeness, partial reads, and errors pair restrained semantic color with explicit wording. Tables, forms, and an expandable operator rail supply the visual vocabulary. The identity is built in HTML, CSS, and a small inline SVG mark, without photographic or raster material.",
+    "keyCharacteristics": [
+      "White reading surfaces framed by deep teal and cool green neutrals.",
+      "Compact Chinese system typography, technical monospace, and tabular figures.",
+      "Bordered controls and containers with modest rounded corners.",
+      "Explicit selection, scope, and result-state text."
+    ],
+    "rules": [
+      {
+        "name": "The State Has Words Rule",
+        "body": "Keep status wording visible alongside its semantic color; color alone does not identify completeness, decoding, or failure.",
+        "section": "colors"
+      },
+      {
+        "name": "The Comparable Numbers Rule",
+        "body": "Use tabular figures for tables, counts, sizes, pagination, and subtask metrics so values remain easy to compare.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Workspace Rule",
+        "body": "Use borders and tonal fills for ordinary panels, controls, and tables; reserve the shipped elevation treatment for modal value inspection.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** preserve visible labels, scope context, and written result states.",
+      "**Do** reuse the teal accent, pale selected fill, and semantic status pairs according to their existing roles.",
+      "**Do** keep dense technical records aligned with tabular figures and bounded table scrolling.",
+      "**Do** retain clear keyboard outlines and the reduced-motion override.",
+      "**Do** use the Chinese system text stack and monospace for technical content."
+    ],
+    "donts": [
+      "**Don't** use semantic amber, red, or green as interchangeable decorative accents.",
+      "**Don't** replace active underlines, borders, or written states with color-only cues.",
+      "**Don't** add resting shadows to every workspace panel.",
+      "**Don't** hide long values permanently behind clipped previews; retain access to their expanded content."
+    ]
+  }
+}

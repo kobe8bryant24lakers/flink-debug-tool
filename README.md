@@ -14,7 +14,7 @@ Flink 状态分析工具，提供离线桌面版和可部署在服务器的浏�
 ./deploy/server/start.sh
 ```
 
-下载服务器发布 ZIP 后，也可解压并运行其中的 `./start.sh`。脚本首次运行会生成共享访问令牌；打开显示的地址，在页面输入令牌。默认只绑定服务器的 `127.0.0.1:8080`；远程访问可通过 SSH 隧道或配置 HTTPS 反向代理。具体绑定、资源限制、MinIO 权限和升级方式见 [服务器部署说明](deploy/server/README.md)。
+也可从 [服务器版 Release](https://github.com/kobe8bryant24lakers/flink-debug-tool/releases/tag/server-v0.1.0) 下载 ZIP，解压并运行其中的 `./start.sh`。脚本首次运行会生成共享访问令牌；打开显示的地址，在页面输入令牌。默认只绑定服务器的 `127.0.0.1:8080`；远程访问可通过 SSH 隧道或配置 HTTPS 反向代理。具体绑定、资源限制、MinIO 权限和升级方式见 [服务器部署说明](deploy/server/README.md)。
 
 服务器版面向受信任的内部团队：上传的业务 JAR 会参与类加载，应与运行 Flink 作业代码同样受信任。访问令牌和 MinIO 密钥不保存在浏览器持久存储中；分析会话会过期清理。桌面版仍直接使用手动下载的本地文件。
 

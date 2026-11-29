@@ -77,6 +77,39 @@ jobs:
           sh scripts/package-server.sh --version "$VERSION" --jar "${jars[0]}" --output target/server-release
           mkdir -p target/server-smoke
           unzip -q "target/server-release/flink-debug-tool-server-$VERSION.zip" -d target/server-smoke
+      - name: Cache the official MinIO source build dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: ci-minio-${{ runner.os }}-${{ runner.arch }}-go1.24.8-9e49d5e7a648f00e26f2246f4dc28e6b07f8c84a
+      - name: Build the official MinIO fixture from pinned source
+        shell: bash
+        env:
+          # Official security release RELEASE.2025-10-15T17-29-55Z.
+          MINIO_SOURCE_SHA: 9e49d5e7a648f00e26f2246f4dc28e6b07f8c84a
+          GOTOOLCHAIN: go1.24.8
+          CGO_ENABLED: '0'
+        run: |
+          set -euo pipefail
+          mkdir -p target/ci-minio/source target/ci-minio/image
+          curl -fsSL --retry 3 "https://codeload.github.com/minio/minio/tar.gz/$MINIO_SOURCE_SHA" \
+            -o target/ci-minio/source.tar.gz
+          tar -xzf target/ci-minio/source.tar.gz --strip-components=1 -C target/ci-minio/source
+          (cd target/ci-minio/source && go build -trimpath -buildvcs=false \
+            -ldflags="-s -w -X github.com/minio/minio/cmd.CommitID=$MINIO_SOURCE_SHA" \
+            -o ../image/minio .)
+          target/ci-minio/image/minio --version | grep -F "$MINIO_SOURCE_SHA"
+          cp target/ci-minio/source/LICENSE target/ci-minio/image/LICENSE
+          cat > target/ci-minio/image/Dockerfile <<'MINIO_DOCKERFILE'
+          FROM scratch
+          COPY minio /minio
+          COPY LICENSE /licenses/LICENSE
+          ENV HOME=/tmp
+          ENTRYPOINT ["/minio"]
+          MINIO_DOCKERFILE
+          docker build -t fdt-ci-minio:source target/ci-minio/image
       - name: Test the packaged server against real MinIO
         shell: bash
         env:
@@ -101,7 +134,8 @@ jobs:
           docker network create fdt-smoke >/dev/null
           docker run -d --name fdt-smoke-minio --network fdt-smoke --network-alias minio \
             -p 127.0.0.1:19000:9000 -e MINIO_ROOT_USER -e MINIO_ROOT_PASSWORD \
-            minio/minio:RELEASE.2025-09-07T16-13-09Z server /data >/dev/null
+            --tmpfs /tmp:rw,nosuid,mode=1777 \
+            fdt-ci-minio:source server /data >/dev/null
           for attempt in $(seq 1 90); do
             if curl -fsS http://127.0.0.1:19000/minio/health/ready >/dev/null; then break; fi
             sleep 1
