@@ -1,0 +1,9 @@
+**
+!pom.xml
+!LICENSE
+!src
+!src/**
+!deploy
+!deploy/server
+!deploy/server/Dockerfile
+!deploy/server/Dockerfile.dockerignore

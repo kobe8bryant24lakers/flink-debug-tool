@@ -3,11 +3,14 @@ package dev.flinkdebug;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.flinkdebug.core.*;
 import dev.flinkdebug.ui.StateLensFrame;
+import dev.flinkdebug.server.BrowserServer;
+import dev.flinkdebug.server.MinioSnapshotImporter;
 import org.apache.flink.runtime.util.EnvironmentInformation;
 
 import javax.swing.*;
 import java.awt.GraphicsEnvironment;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -20,6 +23,11 @@ public final class Main {
         try {
             if (args.length == 0) {
                 launchDesktop(null);
+                return;
+            }
+            if (args[0].equals("--server")) {
+                if (List.of(args).contains("--help")) usage();
+                else runServer(args);
                 return;
             }
             if (args[0].equals("--open")) {
@@ -106,6 +114,45 @@ public final class Main {
         }
     }
 
+    private static void runServer(String[] args) throws Exception {
+        Map<String, String> options = new LinkedHashMap<>();
+        for (int i = 1; i < args.length; i += 2) {
+            if (i + 1 >= args.length || !List.of("--bind", "--port", "--work-dir").contains(args[i])) {
+                throw new IllegalArgumentException("服务启动仅支持 --bind、--port 和 --work-dir 参数");
+            }
+            if (options.put(args[i], args[i + 1]) != null) throw new IllegalArgumentException("重复服务启动参数: " + args[i]);
+        }
+        BrowserServer.Config config = new BrowserServer.Config(options.getOrDefault("--bind", "127.0.0.1"),
+                Integer.parseInt(options.getOrDefault("--port", "8080")), Path.of(options.getOrDefault("--work-dir", "flink-debug-work")),
+                System.getenv("FLINK_DEBUG_TOKEN"), Math.toIntExact(serverEnvironment("FLINK_DEBUG_MAX_SESSIONS", 4)),
+                serverEnvironment("FLINK_DEBUG_MAX_JAR_BYTES", 200L * 1024 * 1024),
+                serverEnvironment("FLINK_DEBUG_MAX_DISK_BYTES", 4L * 1024 * 1024 * 1024),
+                Duration.ofMinutes(serverEnvironment("FLINK_DEBUG_SESSION_TTL_MINUTES", 30)),
+                Duration.ofMinutes(serverEnvironment("FLINK_DEBUG_IMPORT_TIMEOUT_MINUTES", 15)));
+        // The JDK server enforces finite body/response lifetimes in addition to import/preview cancellation.
+        System.setProperty("sun.net.httpserver.maxReqTime", "120");
+        System.setProperty("sun.net.httpserver.maxRspTime", "120");
+        try (BrowserServer server = new BrowserServer(config, new MinioSnapshotImporter(config.maxDiskBytes(), 5000))) {
+            Thread shutdown = new Thread(server::close, "flink-debug-server-shutdown");
+            Runtime.getRuntime().addShutdownHook(shutdown);
+            try {
+                server.start();
+                System.out.println("Flink State Lens 浏览器服务已启动，监听 " + config.bind() + ":" + server.port());
+                server.awaitTermination();
+            } finally {
+                try { Runtime.getRuntime().removeShutdownHook(shutdown); }
+                catch (IllegalStateException shuttingDown) { /* The hook is already running. */ }
+            }
+        }
+    }
+
+    private static long serverEnvironment(String name, long fallback) {
+        String supplied = System.getenv(name);
+        if (supplied == null || supplied.isBlank()) return fallback;
+        try { return Long.parseLong(supplied); }
+        catch (NumberFormatException invalid) { throw new IllegalArgumentException("服务限制环境变量必须为整数: " + name); }
+    }
+
     private static PathMapping pathMapping(String value) {
         int split = value.indexOf('=');
         if (split < 1 || split == value.length() - 1) throw new IllegalArgumentException("--map 格式: 原URI前缀=/本地目录");
@@ -131,6 +178,10 @@ public final class Main {
         System.out.println("""
                 Flink State Lens · Flink %s 离线状态分析
                 无参数: 打开桌面界面
+                --server [--bind 127.0.0.1] [--port 8080] [--work-dir ./flink-debug-work]: 启动浏览器服务
+                    必须设置 FLINK_DEBUG_TOKEN（至少 16 字符）；浏览器 API 使用 Bearer token，凭据不写入URL
+                    可设置 FLINK_DEBUG_MAX_DISK_BYTES、FLINK_DEBUG_MAX_JAR_BYTES、FLINK_DEBUG_MAX_SESSIONS
+                    FLINK_DEBUG_SESSION_TTL_MINUTES、FLINK_DEBUG_IMPORT_TIMEOUT_MINUTES 调整资源限制
                 --open /path/to/snapshot: 打开桌面界面并自动导入快照（也可直接传入快照路径）
                     可同时指定 --map 和 --jar，预先设置本地路径映射和原作业类型
                 --inspect /path/to/snapshot: 元数据与状态文件完整性 JSON

@@ -34,6 +34,8 @@ public final class ExampleSnapshot {
         config.setString("taskmanager.memory.managed.size", "128m");
         config.setString("taskmanager.memory.network.min", "16m");
         config.setString("taskmanager.memory.network.max", "16m");
+        // Keep even the tiny example's state in real files, so relocation/download paths are exercised.
+        config.setString("state.storage.fs.memory-threshold", "0b");
         var env = StreamExecutionEnvironment.createLocalEnvironment(config);
         env.setParallelism(1);
         env.setRuntimeMode(RuntimeExecutionMode.BATCH);

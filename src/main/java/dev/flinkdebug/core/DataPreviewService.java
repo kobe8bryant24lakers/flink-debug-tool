@@ -246,7 +246,7 @@ public final class DataPreviewService {
         }
 
         boolean reuse = cache != null && cache.owns(handle);
-        Path temporary = reuse ? cache.directory() : Files.createTempDirectory("flink-state-preview-");
+        Path temporary = reuse ? cache.directory() : session.createPreviewDirectory();
         try {
             if (!reuse) {
                 for (HandleAndLocalPath file : files) {
