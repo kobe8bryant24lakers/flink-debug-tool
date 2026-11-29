@@ -593,7 +593,13 @@ public final class BrowserServer implements AutoCloseable {
     private static <T> T readJson(HttpExchange exchange, Class<T> type) throws IOException {
         String contentType = exchange.getRequestHeaders().getFirst("Content-Type");
         if (contentType == null || !contentType.toLowerCase(Locale.ROOT).startsWith("application/json")) throw new ApiError(415, "UNSUPPORTED_MEDIA_TYPE", "Use application/json.");
-        contentLength(exchange, JSON_LIMIT);
+        long declaredLength = contentLength(exchange, Long.MAX_VALUE);
+        if (declaredLength > JSON_LIMIT) {
+            // Leave at most the JDK's bounded drain budget unread for slightly oversized JSON.
+            // Huge bodies are rejected immediately; never drain an arbitrary upload.
+            if (declaredLength <= 2L * JSON_LIMIT) exchange.getRequestBody().readNBytes(JSON_LIMIT + 1);
+            throw new ApiError(413, "PAYLOAD_TOO_LARGE", "The JSON request exceeds the server limit.");
+        }
         byte[] bytes = exchange.getRequestBody().readNBytes(JSON_LIMIT + 1);
         if (bytes.length > JSON_LIMIT) throw new ApiError(413, "PAYLOAD_TOO_LARGE", "The JSON request exceeds the server limit.");
         try {
@@ -606,6 +612,8 @@ public final class BrowserServer implements AutoCloseable {
     private static void json(HttpExchange exchange, int status, Object value) throws IOException {
         byte[] bytes = JSON.writeValueAsBytes(value);
         exchange.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
+        // Rejections may leave request bytes unread: do not advertise a reusable connection.
+        if (status >= 400) exchange.getResponseHeaders().set("Connection", "close");
         exchange.sendResponseHeaders(status, bytes.length);
         exchange.getResponseBody().write(bytes);
     }

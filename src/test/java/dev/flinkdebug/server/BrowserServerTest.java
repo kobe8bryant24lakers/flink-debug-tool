@@ -83,7 +83,12 @@ class BrowserServerTest {
             assertEquals("CREATED", json(created).get("status").asText());
             assertEquals(405, send(server, "PUT", "/api/sessions/" + id, TOKEN, null, null).statusCode());
             assertEquals(400, send(server, "POST", "/api/sessions/" + id + "/import", TOKEN, "{", null).statusCode());
-            assertEquals(413, send(server, "POST", "/api/sessions/" + id + "/import", TOKEN, " ".repeat(65 * 1024), null).statusCode());
+            for (int attempt = 0; attempt < 8; attempt++) {
+                HttpResponse<String> oversized = send(server, "POST", "/api/sessions/" + id + "/import", TOKEN, " ".repeat(65 * 1024), null);
+                assertEquals(413, oversized.statusCode());
+                assertEquals("close", oversized.headers().firstValue("Connection").orElseThrow());
+                assertEquals(200, send(server, "GET", "/api/health", null, null, null).statusCode());
+            }
             for (int i = 1; i < 4; i++) assertEquals(201, send(server, "POST", "/api/sessions", TOKEN, null, null).statusCode());
             assertEquals(429, send(server, "POST", "/api/sessions", TOKEN, null, null).statusCode());
             assertTrue(created.headers().firstValue("Content-Security-Policy").orElseThrow().contains("frame-ancestors 'none'"));
